@@ -15,3 +15,5 @@ exclude = ["/.github"]
 [dependencies]
 serde_json = "1.0"
 regex = "1.13"
+# No time zone database: the dates are compared as written or as instants, never by zone name.
+jiff = { version = "1.1", default-features = false, features = ["std"] }

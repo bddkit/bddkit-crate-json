@@ -9,19 +9,47 @@ pub mod path;
 
 pub use matcher::{Mismatch, UnexpectedMatch};
 
-/// A path that cannot be read: malformed (`list[x]`) or absent from the document.
+/// What went wrong with a path, so a caller can tell "not found" from "ambiguous" and from a bad path.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum PathErrorKind {
+    /// The path text is malformed. It does not depend on the document.
+    Syntax,
+    /// The path selects nothing.
+    NotFound,
+    /// The path selects several nodes where exactly one is needed.
+    Ambiguous,
+    /// A value has the wrong type for the step: a filter on a non-array, a comparison of a
+    /// string with a number, a value a conversion function cannot read.
+    Type,
+}
+
+/// A path that cannot be read: malformed (`list[x]`), absent from the document, ambiguous or of
+/// the wrong type. [`PathError::kind`] tells them apart.
 #[derive(Debug, Clone, PartialEq)]
-pub struct PathError(String);
+pub struct PathError {
+    kind: PathErrorKind,
+    message: String,
+}
 
 impl PathError {
-    pub(crate) fn new(message: String) -> Self {
-        Self(message)
+    pub(crate) fn new(kind: PathErrorKind, message: impl Into<String>) -> Self {
+        Self {
+            kind,
+            message: message.into(),
+        }
+    }
+
+    /// The class of the failure.
+    #[must_use]
+    pub fn kind(&self) -> PathErrorKind {
+        self.kind
     }
 }
 
 impl std::fmt::Display for PathError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(&self.0)
+        f.write_str(&self.message)
     }
 }
 
