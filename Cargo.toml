@@ -1,6 +1,6 @@
 [package]
 name = "bddkit-crate-json"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.97"
 description = "JSON path reader and matcher for bddkit: loose `contains`, strict `equals`, and the @variableType, @arrayLength and @regExp matchers"
