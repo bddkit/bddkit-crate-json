@@ -79,7 +79,7 @@ A filter yields a selection: the matching elements, possibly none. `[a=1][b=2]` 
 
 Inside a condition the same rules apply to each element: `orders[items.# > 2]`, `orders[items[sku=X].# > 0]`. An element where the operand is missing does not match, except for `!=`. An operand that selects several nodes in one element is an error.
 
-`#` produces a number, not a node, so it ends a path: `select` and `read` refuse a path that ends in `#` and point to `count`, which accepts the path with or without the trailing `#`.
+`#` produces a number, not a node, so it ends a path: `select` and `read` refuse a path that ends in `#` and point to `count`, which accepts the path with or without the trailing `#`. `path::ends_in_count(path)` tells whether a path ends that way, so a caller does not copy the rule.
 
 ### Errors of a path
 

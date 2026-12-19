@@ -681,3 +681,21 @@ fn a_datetime_value_without_an_offset_is_a_type_error_naming_the_element() {
     assert_eq!(e.kind(), Type);
     assert!(e.to_string().starts_with("element 1: t: "), "{e}");
 }
+
+#[test]
+fn ends_in_count_is_true_only_for_a_whole_trailing_hash_segment() {
+    for p in ["#", "a.#", "a[x=1].#", "a.b.#", "root.#", "a . # "] {
+        assert!(path::ends_in_count(p), "{p}");
+    }
+    for p in ["a", "a.c#", "a.['#']", "['#']", "a.#.b", "a[", ""] {
+        assert!(!path::ends_in_count(p), "{p}");
+    }
+}
+
+#[test]
+fn ends_in_count_agrees_with_count_on_a_trailing_dot() {
+    assert_eq!(
+        path::ends_in_count("a.#."),
+        path::count(&json!({"a": [1]}), "a.#.").is_ok()
+    );
+}

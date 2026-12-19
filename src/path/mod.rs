@@ -37,6 +37,13 @@ pub fn read<'a>(root: &'a Value, path: &str) -> Result<&'a Value, PathError> {
     nodes(root, path)?.one()
 }
 
+/// Whether a path ends in the `#` step, a count and not a node. `#` is a step only as a whole
+/// segment: `skills.c#` and `['#']` end in a key. A path that does not parse ends in nothing.
+#[must_use]
+pub fn ends_in_count(path: &str) -> bool {
+    parse::parse(path).is_ok_and(|steps| matches!(steps.last(), Some(Step::Count)))
+}
+
 /// How many elements a path selects, by the rule of `#`: the length of the array a key or an
 /// index leads to, the number of matches of a filter. A trailing `#` is accepted and means the
 /// same.
