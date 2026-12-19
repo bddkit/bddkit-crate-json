@@ -2,7 +2,6 @@
 //! same bracket means different things on each: `[0]` after a filter picks from the matches,
 //! after a key it indexes the array there.
 
-use super::convert::brief;
 use super::decimal::{Decimal, Grammar};
 use super::parse::{Cond, Op, Plain, Rhs, Step};
 use crate::{PathError, PathErrorKind};
@@ -401,7 +400,7 @@ impl Cond {
         Err(format!(
             "cannot order {} = {} ({}) against {} ({side}){hint}",
             self.operand_src,
-            brief(value),
+            value,
             type_name(value),
             self.raw
         ))
@@ -446,7 +445,7 @@ impl Cond {
             .enumerate()
             .map(|(i, element)| match self.operand_value(element, i, scope) {
                 Ok(Some(Val::Json(Value::String(s)))) => s.clone(),
-                Ok(Some(Val::Json(v))) => brief(v),
+                Ok(Some(Val::Json(v))) => v.to_string(),
                 Ok(Some(Val::Count(n))) => n.to_string(),
                 _ => "<missing>".into(),
             })

@@ -647,11 +647,11 @@ fn element_numbers_count_within_the_selection_that_was_narrowed() {
 }
 
 #[test]
-fn the_found_list_shortens_big_values_and_names_a_null_hint_plainly() {
+fn the_found_list_keeps_big_values_whole_and_names_a_null_hint_plainly() {
     let d = json!({"q": [{"s": null, "o": {"k": "a very long value that must not flood the message"}}]});
     let e = path::read(&d, "q[o='x']").unwrap_err().to_string();
     assert!(
-        e.contains("(found: {\"k\":\"a very long value that must not fl…)"),
+        e.contains("(found: {\"k\":\"a very long value that must not flood the message\"})"),
         "{e}"
     );
     let e = path::read(&d, "q[s='null']").unwrap_err().to_string();
@@ -698,4 +698,14 @@ fn ends_in_count_agrees_with_count_on_a_trailing_dot() {
         path::ends_in_count("a.#."),
         path::count(&json!({"a": [1]}), "a.#.").is_ok()
     );
+}
+
+#[test]
+fn a_value_in_an_error_is_never_cut_so_the_host_can_mask_it() {
+    let token = "eyJhbGciOiJIUzI1NiJ9.0123456789abcdefghijklmnopqrstuvwxyz.signature";
+    let d = json!({"a": [{"t": token, "n": 1}]});
+    for p in ["a[int(t)=1]", "a[t<5]"] {
+        let e = path::read(&d, p).unwrap_err().to_string();
+        assert!(e.contains(token), "{e}");
+    }
 }
