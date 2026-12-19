@@ -19,15 +19,6 @@ impl std::fmt::Display for Mismatch {
     }
 }
 
-fn short(v: &Value) -> String {
-    let s = v.to_string();
-    if s.chars().count() > 200 {
-        format!("{}…", s.chars().take(200).collect::<String>())
-    } else {
-        s
-    }
-}
-
 static MATCHER: std::sync::LazyLock<Regex> =
     std::sync::LazyLock::new(|| Regex::new(r"^@(\w+)\((.*)\)$").expect("constant regex"));
 
@@ -42,7 +33,7 @@ fn apply_matcher(expected: &str, actual: &Value, path: &str) -> Option<Result<()
         Some(Err(Mismatch {
             path: path.into(),
             expected: exp,
-            actual: short(actual),
+            actual: actual.to_string(),
         }))
     };
 
@@ -125,7 +116,7 @@ fn cmp(actual: &Value, expected: &Value, path: &str, strict: bool) -> Result<(),
                 let child = format!("{path}.{k}");
                 let av = a.get(k).ok_or_else(|| Mismatch {
                     path: child.clone(),
-                    expected: short(ev),
+                    expected: ev.to_string(),
                     actual: "field is missing".into(),
                 })?;
                 cmp(av, ev, &child, strict)?;
@@ -153,8 +144,8 @@ fn cmp(actual: &Value, expected: &Value, path: &str, strict: bool) -> Result<(),
                 if !found {
                     return Err(Mismatch {
                         path: path.into(),
-                        expected: format!("array contains {}", short(ev)),
-                        actual: short(actual),
+                        expected: format!("array contains {}", ev),
+                        actual: actual.to_string(),
                     });
                 }
             }
@@ -166,8 +157,8 @@ fn cmp(actual: &Value, expected: &Value, path: &str, strict: bool) -> Result<(),
             } else {
                 Err(Mismatch {
                     path: path.into(),
-                    expected: short(expected),
-                    actual: short(actual),
+                    expected: expected.to_string(),
+                    actual: actual.to_string(),
                 })
             }
         }
@@ -312,5 +303,12 @@ mod tests {
             s.contains("root.code") && s.contains("expected") && s.contains("actual"),
             "{s}"
         );
+    }
+
+    #[test]
+    fn long_values_in_a_mismatch_are_never_cut() {
+        let token = "t".repeat(300);
+        let m = contains(&json!({"a": token}), &json!({"a": "x"})).unwrap_err();
+        assert!(m.to_string().contains(&token));
     }
 }
