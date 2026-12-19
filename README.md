@@ -89,7 +89,7 @@ Not supported: OR, `in`, regular expressions, functions other than the conversio
 
 ## Errors
 
-The crate has its own error types and knows nothing of bddkit's failure classes: [`Mismatch`], [`UnexpectedMatch`], [`PathError`] (with its `PathErrorKind`) and [`InvalidJson`]. The caller decides what class a failure has.
+The crate has its own error types and knows nothing of bddkit's failure classes: [`Mismatch`], [`UnexpectedMatch`], [`PathError`] (with its `PathErrorKind`) and [`InvalidJson`]. The caller decides what class a failure has. Messages quote values whole, as JSON text, and never cut them: a host that masks secrets can find the whole value in the text, and should shorten the message after masking. A secret that JSON escapes (`"`, `\`, control characters) is not found as written.
 
 ## Releases
 

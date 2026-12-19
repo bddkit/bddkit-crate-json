@@ -106,7 +106,7 @@ impl Func {
         converted.map_err(|_| {
             format!(
                 "{} cannot be read by {}(): expected {}",
-                brief(value),
+                value,
                 self.name(),
                 self.expects()
             )
@@ -168,14 +168,5 @@ impl Func {
                 Ok(Conv::Date(pieces.date()))
             }
         }
-    }
-}
-
-/// A value for an error message: short and recognizable.
-pub fn brief(value: &Value) -> String {
-    let text = value.to_string();
-    match text.char_indices().nth(40) {
-        Some((cut, _)) => format!("{}…", &text[..cut]),
-        None => text,
     }
 }
